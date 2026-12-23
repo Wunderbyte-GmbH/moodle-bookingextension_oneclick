@@ -25,6 +25,14 @@
 defined('MOODLE_INTERNAL') || die();
 
 $functions = [
+    'bookingextension_oneclick_check_site_name' => [
+        'classname' => 'bookingextension_oneclick\\external\\check_site_name',
+        'methodname' => 'execute',
+        'description' => 'Tell whether a site name can be used for a new instance.',
+        'type' => 'read',
+        'capabilities' => 'bookingextension/oneclick:createinstance',
+        'ajax' => 1,
+    ],
     'bookingextension_oneclick_claim_guest_email' => [
         'classname' => 'bookingextension_oneclick\\external\\claim_guest_email',
         'methodname' => 'execute',
@@ -38,7 +46,7 @@ $functions = [
         'methodname' => 'execute',
         'description' => 'Poll the provisioner for the status of the current user\'s trial instance job.',
         'type' => 'read',
-        'capabilities' => 'bookingextension/oneclick:viewjobstatus',
+        'capabilities' => 'bookingextension/oneclick:viewjobstatus, bookingextension/oneclick:createinstance',
         'ajax' => 1,
     ],
 ];

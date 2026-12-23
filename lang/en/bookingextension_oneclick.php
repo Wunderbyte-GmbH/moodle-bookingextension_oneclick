@@ -53,6 +53,16 @@ $string['clarify_template_choose'] =
     'Which template would you like to use for your instance? Available templates:';
 $string['clarify_template_unknown'] =
     'The template "{$a}" is not available. Please choose one of these templates:';
+$string['create_dpa_name'] = 'data processing agreement';
+$string['create_heading'] = 'Create your own booking site';
+$string['create_intro'] = 'Your own site at its own address, free for {$a} days. No payment details needed.';
+$string['create_sitename'] = 'Name of your site';
+$string['create_sitename_hint'] = 'The name becomes the address of your site: name.{$a}';
+$string['create_submit'] = 'Create my site';
+$string['create_template'] = 'Start with';
+$string['create_terms_label'] = 'I accept the {$a->terms} and the {$a->dpa}.';
+$string['create_terms_name'] = 'Business terms';
+$string['create_terms_required'] = 'Please accept the terms and the data processing agreement to create your site.';
 $string['err_email_not_verified'] =
     'Your email address must be confirmed before you can create a trial instance.';
 $string['err_guest_must_register'] =
@@ -62,6 +72,7 @@ $string['err_no_instance_to_delete'] =
 $string['err_not_configured'] =
     'The one-click instance skill is not fully configured. Please contact your administrator.';
 $string['err_sitename_required'] = 'Please provide a name for the new instance.';
+$string['err_template_invalid'] = 'Please choose one of the samples offered.';
 $string['error_already_active'] =
     'You already have an active trial instance. Please use or wait for your existing one.';
 $string['error_auth'] = 'The provisioning service rejected the request. Please contact your administrator.';
@@ -73,8 +84,11 @@ $string['error_job_not_found'] = 'The requested provisioning job was not found.'
 $string['error_not_verified'] = 'Your email address must be verified before a trial can be created.';
 $string['error_rate_limited'] =
     'The provisioning queue is busy or you are within the cooldown window. Please try again later.';
+$string['error_refused'] = 'Your request could not be accepted. Please contact our support.';
 $string['error_transport'] = 'The provisioning service could not be reached. Please try again later.';
 $string['error_unavailable'] = 'The provisioning service is temporarily unavailable. Please try again later.';
+$string['instance_email_note'] = 'You will also get an email with the link to your site and how to sign in.';
+$string['instance_heading'] = 'Your site';
 $string['msg_claim_required'] =
     'Almost done! To create your instance, please enter your email address in the side panel — or log in.';
 $string['msg_delete_started'] =
@@ -86,8 +100,17 @@ $string['msg_no_instances'] =
 $string['msg_no_instances_all'] = 'There are no provisioned Booking instances for any user yet.';
 $string['msg_started'] =
     'OK, we have started the creation of your Booking instance. This will take about two minutes.';
+$string['msg_terms_form'] =
+    'To create your site, please confirm the terms in this short form. Your details are already filled in: '
+    . '{$a}';
 $string['msg_under_review'] =
     'Your request to create a Booking instance has been received and is now awaiting approval. You will see progress here.';
+$string['name_available'] = 'Available. Your site will be at {$a}';
+$string['name_invalid'] = 'Please use letters or digits in the name.';
+$string['name_reserved'] = 'This name is reserved. Please choose another one.';
+$string['name_taken'] = 'This name is already taken. Please choose another one.';
+$string['name_unknown'] = 'The name could not be checked right now. Please try again in a moment.';
+$string['oneclick:createinstance'] = 'Create an own instance through the form';
 $string['oneclick:skill_oneclick_create_instance'] =
     'Use the agent skill that provisions a personal trial Moodle/Booking instance';
 $string['oneclick:skill_oneclick_delete_instance'] =
@@ -125,6 +148,12 @@ $string['privacy:metadata:bookingextension_oneclick_jobs:status'] = 'The last kn
 $string['privacy:metadata:bookingextension_oneclick_jobs:targethost'] = 'The public host of the requested instance.';
 $string['privacy:metadata:bookingextension_oneclick_jobs:timecreated'] = 'When the request was made.';
 $string['privacy:metadata:bookingextension_oneclick_jobs:userid'] = 'The user who requested the trial instance.';
+$string['privacy:metadata:bookingextension_oneclick_terms'] =
+    'Acceptances of the terms and the data processing agreement for an own instance.';
+$string['privacy:metadata:bookingextension_oneclick_terms:jobid'] = 'The instance the acceptance belongs to.';
+$string['privacy:metadata:bookingextension_oneclick_terms:termsversion'] = 'The version of the texts that was accepted.';
+$string['privacy:metadata:bookingextension_oneclick_terms:timeaccepted'] = 'When the texts were accepted.';
+$string['privacy:metadata:bookingextension_oneclick_terms:userid'] = 'The user who accepted the texts.';
 $string['privacy:metadata:oneclick_provisioner'] =
     'In order to provision a trial instance, data is sent to the external oneclick-provisioner service.';
 $string['privacy:metadata:oneclick_provisioner:request_ip'] = 'The request IP is sent for rate-limiting.';
@@ -139,6 +168,8 @@ $string['setting_baseurl'] = 'Provisioner base URL';
 $string['setting_baseurl_desc'] =
     'Base URL of the oneclick-provisioner service, e.g. http://oneclick-provisioner.provisioner.svc.cluster.local:18080. '
     . 'All calls are made server-side only.';
+$string['setting_dpaurl'] = 'Address of the data processing agreement';
+$string['setting_dpaurl_desc'] = 'Linked in the checkbox of the creation form. A Moodle-relative path or an absolute URL.';
 $string['setting_enabled'] = 'Enable the one-click instance skill';
 $string['setting_enabled_desc'] =
     'When enabled, the agent can offer to create a personal trial Moodle instance. The skill must also be turned on '
@@ -162,5 +193,12 @@ $string['setting_templates'] = 'Available templates';
 $string['setting_templates_desc'] =
     'One template per line as "templateid, description". The id must match a template directory on the provisioner. '
     . 'The description helps the AI choose the right template based on the user\'s request. The first line is the default.';
+$string['setting_termsurl'] = 'Address of the Business terms';
+$string['setting_termsurl_desc'] = 'Linked in the checkbox of the creation form. A Moodle-relative path or an absolute URL.';
+$string['setting_termsversion'] = 'Version of the terms';
+$string['setting_termsversion_desc'] =
+    'Version of the Business terms and the data processing agreement in force, e.g. 2027-01. It is stored with '
+    . 'every acceptance. While this is empty, no acceptance is asked. Once it is set, an instance can only be '
+    . 'created through the form with its checkbox; the AI assistant sends the user there.';
 $string['settings_heading_desc'] =
     'Configure the one-click provisioner skill that lets the Booking AI agent create personal trial Moodle instances.';

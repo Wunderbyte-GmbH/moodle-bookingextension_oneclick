@@ -70,6 +70,17 @@ $capabilities = [
         'contextlevel' => CONTEXT_SYSTEM,
     ],
 
+    // Lets a signed-in user create an own instance through the form (create.php)
+    // and follow its progress. Every signed-in user holds it.
+    'bookingextension/oneclick:createinstance' => [
+        'riskbitmask' => RISK_SPAM,
+        'captype' => 'write',
+        'contextlevel' => CONTEXT_SYSTEM,
+        'archetypes' => [
+            'user' => CAP_ALLOW,
+        ],
+    ],
+
     // Lets the requester poll the status of their own provisioning job.
     'bookingextension/oneclick:viewjobstatus' => [
         'captype' => 'read',

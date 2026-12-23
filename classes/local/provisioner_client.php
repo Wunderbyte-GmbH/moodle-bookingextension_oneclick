@@ -75,6 +75,16 @@ class provisioner_client {
     }
 
     /**
+     * Ask whether a site name can be used for a new instance (creates nothing).
+     *
+     * @param string $sitename Name as the user typed it.
+     * @return array{ok:bool,httpcode:int,body:array,detail:string}
+     */
+    public function check_site_name(string $sitename): array {
+        return $this->request('GET', '/site-names/check?site_name=' . rawurlencode($sitename), null);
+    }
+
+    /**
      * Start provisioning for a spawned job.
      *
      * @param int $jobid

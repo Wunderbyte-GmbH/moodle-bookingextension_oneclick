@@ -49,6 +49,9 @@ class settings_helper {
     /** Default URL guests are sent to in order to register before creating an instance. */
     public const DEFAULT_REGISTER_URL = '/login/index.php?loginredirect=1';
 
+    /** Length of the free trial in days, as the provisioner runs it (PROVISIONER_DEFAULT_TRIAL_LIFETIME_DAYS). */
+    public const TRIAL_DAYS = 30;
+
     /**
      * Whether the skill is enabled by the admin.
      *
@@ -166,6 +169,73 @@ class settings_helper {
             return '';
         }
         return (string)array_key_first($templates);
+    }
+
+    /**
+     * Version of the Business terms and the data processing agreement in force.
+     *
+     * An empty value means that no terms have to be accepted.
+     *
+     * @return string
+     */
+    public static function get_terms_version(): string {
+        return trim((string)get_config(self::COMPONENT, 'termsversion'));
+    }
+
+    /**
+     * Whether a new instance needs the acceptance of the terms.
+     *
+     * @return bool
+     */
+    public static function terms_required(): bool {
+        return self::get_terms_version() !== '';
+    }
+
+    /**
+     * Address of the Business terms ('' if none is set).
+     *
+     * @return string
+     */
+    public static function get_terms_url(): string {
+        return self::configured_url('termsurl');
+    }
+
+    /**
+     * Address of the data processing agreement ('' if none is set).
+     *
+     * @return string
+     */
+    public static function get_dpa_url(): string {
+        return self::configured_url('dpaurl');
+    }
+
+    /**
+     * Resolve a configured local path or absolute address.
+     *
+     * @param string $name Setting name.
+     * @return string
+     */
+    private static function configured_url(string $name): string {
+        $configured = trim((string)get_config(self::COMPONENT, $name));
+        return $configured === '' ? '' : (new \moodle_url($configured))->out(false);
+    }
+
+    /**
+     * Address of the creation form, optionally with a name and a template filled in.
+     *
+     * @param string $sitename
+     * @param string $templateid
+     * @return \moodle_url
+     */
+    public static function get_create_url(string $sitename = '', string $templateid = ''): \moodle_url {
+        $params = [];
+        if ($sitename !== '') {
+            $params['sitename'] = $sitename;
+        }
+        if ($templateid !== '') {
+            $params['templateid'] = $templateid;
+        }
+        return new \moodle_url('/mod/booking/bookingextension/oneclick/create.php', $params);
     }
 
     /**

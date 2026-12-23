@@ -3,6 +3,38 @@
 All notable changes to the One-Click trial-instance provisioning plugin are documented here.
 Versions use the Moodle `YYYYMMDDXX` scheme; the human-readable release tag is in parentheses.
 
+## 2026122300 (v1.5.0) — 2026-12-23
+
+Entry point of the Business plan (Wunderbyte-GmbH/Wunderbyte-GmbH#2946). Needs a provisioner
+with `GET /site-names/check` (oneclick-moodle-helm, migration 041).
+
+### Added
+- Creation form `create.php`: name of the site with a live availability check, choice of a
+  sample (the first configured template is the default), checkbox for the Business terms and the
+  data processing agreement. A visitor who is not signed in goes through the login page and
+  comes back. A taken or reserved name is refused before any request to the provisioner.
+- Status page `instance.php`: progress of the own instance, with the same live block as the side
+  preview of the AI assistant.
+- Acceptance of the terms is stored per instance (table `bookingextension_oneclick_terms`:
+  user, job, version, time). New settings: version of the terms and the addresses of both
+  texts. While the version is empty, no acceptance is asked.
+- Capability `bookingextension/oneclick:createinstance` (system context, every signed-in user)
+  for the form, the status page and the name check.
+- `provisioner_client::check_site_name()` and the web service
+  `bookingextension_oneclick_check_site_name`.
+
+### Changed
+- One creation path for form and AI assistant (`local\instance_creator`). The plugin sends
+  `site_name` and stores the release and host the provisioner answers; it no longer builds
+  `trial-<name>-<random>` names for the request.
+- `oneclick.create_instance`: with a terms version in force the skill does not create the
+  instance itself but sends the user to the form, with name and template filled in, because
+  the acceptance has to be a checkbox the user ticks.
+- The stored release of a job is no longer unique: a name is free again once its instance is
+  gone for good.
+- Refusals of the provisioner are shown in the form with an own text per case instead of the
+  operator wording of the server.
+
 ## 2026070302 (v1.4.5) — 2026-07-07
 
 ### Changed
