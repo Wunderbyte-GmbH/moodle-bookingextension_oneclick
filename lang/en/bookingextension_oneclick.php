@@ -237,5 +237,7 @@ $string['setting_termsversion_desc'] =
     'Version of the Business terms and the data processing agreement in force, e.g. 2027-01. It is stored with '
     . 'every acceptance. While this is empty, no acceptance is asked. Once it is set, an instance can only be '
     . 'created through the form with its checkbox; the AI assistant sends the user there.';
+$string['setting_trialdays'] = 'Length of the trial in days';
+$string['setting_trialdays_desc'] = 'How long a new site can be used for free before it has to be paid (1 to 365 days, default 30). The value is stored with each site when it is created: a change applies to sites created afterwards, running trials keep their length. Texts outside this plugin that name the trial, such as the pricing page, have to be changed by hand.';
 $string['settings_heading_desc'] =
     'Configure the one-click provisioner skill that lets the Booking AI agent create personal trial Moodle instances.';

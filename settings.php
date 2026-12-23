@@ -109,6 +109,15 @@ if ($adminroot->fulltree) {
         PARAM_RAW
     ));
 
+    // Length of the free trial of a new instance. Running trials keep the length they started with.
+    $settingspage->add(new admin_setting_configtext(
+        'bookingextension_oneclick/trialdays',
+        get_string('setting_trialdays', 'bookingextension_oneclick'),
+        get_string('setting_trialdays_desc', 'bookingextension_oneclick'),
+        30,
+        PARAM_INT
+    ));
+
     // Terms a customer accepts when the instance is created. Without a version no acceptance is asked.
     $settingspage->add(new admin_setting_configtext(
         'bookingextension_oneclick/termsversion',
@@ -137,7 +146,7 @@ if ($adminroot->fulltree) {
     // Hide every setting below the master switch while it is set to "No".
     $dependentsettings = [
         'baseurl', 'sharedsecret', 'hostsuffix', 'registerurl', 'skilldescription', 'templates',
-        'termsversion', 'termsurl', 'dpaurl',
+        'trialdays', 'termsversion', 'termsurl', 'dpaurl',
     ];
     foreach ($dependentsettings as $dependentsetting) {
         $settingspage->hide_if(

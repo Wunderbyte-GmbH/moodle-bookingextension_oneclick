@@ -96,7 +96,7 @@ $PAGE->requires->js_call_amd('bookingextension_oneclick/create_form', 'init');
 echo $OUTPUT->header();
 echo html_writer::tag(
     'p',
-    get_string('create_intro', 'bookingextension_oneclick', settings_helper::TRIAL_DAYS),
+    get_string('create_intro', 'bookingextension_oneclick', settings_helper::get_trial_days()),
     ['class' => 'lead']
 );
 if ($error !== '') {

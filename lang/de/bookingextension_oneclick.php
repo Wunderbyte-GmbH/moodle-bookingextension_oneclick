@@ -244,5 +244,7 @@ $string['setting_termsversion_desc'] =
     . 'mit jeder Zustimmung gespeichert. Solange das Feld leer ist, wird keine Zustimmung verlangt. Ist es '
     . 'gesetzt, kann eine Instanz nur über das Formular mit der Checkbox erstellt werden; der KI-Assistent '
     . 'schickt die Person dorthin.';
+$string['setting_trialdays'] = 'Dauer des Testzeitraums in Tagen';
+$string['setting_trialdays_desc'] = 'Wie lange eine neue Seite kostenlos genutzt werden kann, bevor sie bezahlt werden muss (1 bis 365 Tage, Standard 30). Der Wert wird beim Erstellen mit jeder Seite gespeichert: Eine Änderung gilt für danach erstellte Seiten, laufende Testzeiträume behalten ihre Dauer. Texte außerhalb dieses Plugins, die den Testzeitraum nennen, etwa die Preisseite, müssen von Hand angepasst werden.';
 $string['settings_heading_desc'] =
     'Konfiguriert den Ein-Klick-Provisionierungs-Skill, mit dem der Booking-KI-Agent persönliche Test-Moodle-Instanzen erstellen kann.';

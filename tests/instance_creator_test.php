@@ -30,6 +30,7 @@ use bookingextension_oneclick\form\create_instance_form;
 use bookingextension_oneclick\local\instance_creator;
 use bookingextension_oneclick\local\job_repository;
 use bookingextension_oneclick\local\provisioner_client;
+use bookingextension_oneclick\local\settings_helper;
 use bookingextension_oneclick\local\terms_repository;
 
 /**
@@ -210,6 +211,7 @@ final class instance_creator_test extends advanced_testcase {
         $this->assertSame('owner@example.com', $payload['requester_email']);
         $this->assertSame((int)$user->id, $payload['requester_user_id']);
         $this->assertArrayNotHasKey('target_host', $payload);
+        $this->assertSame(30, $payload['trial_days']);
         $this->assertSame(['execute', 42], $client->calls[1]);
 
         $job = job_repository::get_owned(42, (int)$user->id);
@@ -222,6 +224,39 @@ final class instance_creator_test extends advanced_testcase {
         $this->assertSame((int)$user->id, (int)$acceptance->userid);
         $this->assertSame('2027-01', $acceptance->termsversion);
         $this->assertEqualsWithDelta(time(), (int)$acceptance->timeaccepted, 5);
+    }
+
+    /**
+     * The trial length of the settings goes to the provisioner; a value out of range falls back to 30.
+     *
+     * @dataProvider trial_days_provider
+     * @param mixed $setting Value of the setting.
+     * @param int $expected Days sent.
+     */
+    public function test_trial_days_setting($setting, int $expected): void {
+        set_config('trialdays', $setting, 'bookingextension_oneclick');
+        $this->assertSame($expected, settings_helper::get_trial_days());
+
+        $user = $this->getDataGenerator()->create_user();
+        $client = $this->fake_client(['spawn' => $this->accepted(), 'execute' => ['status' => 'running']]);
+        (new instance_creator($client))->create((int)$user->id, 'Yoga am See', 'blank');
+        $this->assertSame($expected, $client->calls[0][1]['trial_days']);
+    }
+
+    /**
+     * Data for test_trial_days_setting.
+     *
+     * @return array
+     */
+    public static function trial_days_provider(): array {
+        return [
+            'longer trial at the launch' => [60, 60],
+            'short trial' => ['14', 14],
+            'upper limit' => [365, 365],
+            'empty' => ['', 30],
+            'zero' => [0, 30],
+            'too long' => [400, 30],
+        ];
     }
 
     /**
