@@ -55,6 +55,17 @@ $string['clarify_template_choose'] =
     'Welche Vorlage möchten Sie für Ihre Instanz verwenden? Verfügbare Vorlagen:';
 $string['clarify_template_unknown'] =
     'Die Vorlage „{$a}“ ist nicht verfügbar. Bitte wählen Sie eine dieser Vorlagen:';
+$string['create_dpa_name'] = 'Auftragsverarbeitungsvertrag';
+$string['create_heading'] = 'Eigene Buchungsseite erstellen';
+$string['create_intro'] = 'Ihre eigene Seite unter eigener Adresse, {$a} Tage kostenlos. Keine Zahlungsdaten nötig.';
+$string['create_sitename'] = 'Name Ihrer Seite';
+$string['create_sitename_hint'] = 'Aus dem Namen wird die Adresse Ihrer Seite: name.{$a}';
+$string['create_submit'] = 'Meine Seite erstellen';
+$string['create_template'] = 'Starten mit';
+$string['create_terms_label'] = 'Ich akzeptiere die {$a->terms} und den {$a->dpa}.';
+$string['create_terms_name'] = 'Business-Bedingungen';
+$string['create_terms_required'] =
+    'Bitte akzeptieren Sie die Bedingungen und den Auftragsverarbeitungsvertrag, um Ihre Seite zu erstellen.';
 $string['err_email_not_verified'] =
     'Ihre E-Mail-Adresse muss bestätigt sein, bevor Sie eine Testinstanz erstellen können.';
 $string['err_guest_must_register'] =
@@ -64,6 +75,7 @@ $string['err_no_instance_to_delete'] =
 $string['err_not_configured'] =
     'Der Ein-Klick-Instanz-Skill ist nicht vollständig konfiguriert. Bitte wenden Sie sich an Ihre Administration.';
 $string['err_sitename_required'] = 'Bitte geben Sie einen Namen für die neue Instanz an.';
+$string['err_template_invalid'] = 'Bitte wählen Sie eines der angebotenen Beispiele.';
 $string['error_already_active'] =
     'Sie haben bereits eine aktive Testinstanz. Bitte nutzen Sie diese oder warten Sie darauf.';
 $string['error_auth'] = 'Der Provisionierungsdienst hat die Anfrage abgelehnt. Bitte wenden Sie sich an Ihre Administration.';
@@ -75,8 +87,11 @@ $string['error_job_not_found'] = 'Der angeforderte Provisionierungsauftrag wurde
 $string['error_not_verified'] = 'Ihre E-Mail-Adresse muss bestätigt sein, bevor eine Testinstanz erstellt werden kann.';
 $string['error_rate_limited'] =
     'Die Provisionierungs-Warteschlange ist ausgelastet oder Sie befinden sich in der Abklingphase. Bitte später erneut versuchen.';
+$string['error_refused'] = 'Ihre Anfrage konnte nicht angenommen werden. Bitte wenden Sie sich an unseren Support.';
 $string['error_transport'] = 'Der Provisionierungsdienst konnte nicht erreicht werden. Bitte versuchen Sie es später erneut.';
 $string['error_unavailable'] = 'Der Provisionierungsdienst ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut.';
+$string['instance_email_note'] = 'Sie erhalten außerdem eine E-Mail mit dem Link zu Ihrer Seite und den Hinweisen zur Anmeldung.';
+$string['instance_heading'] = 'Ihre Seite';
 $string['msg_claim_required'] =
     'Fast geschafft! Um Ihre Instanz zu erstellen, geben Sie bitte Ihre E-Mail-Adresse im Seitenbereich ein — '
     . 'oder melden Sie sich an.';
@@ -89,8 +104,17 @@ $string['msg_no_instances'] =
 $string['msg_no_instances_all'] = 'Es gibt noch keine provisionierten Booking-Instanzen.';
 $string['msg_started'] =
     'OK, wir haben die Erstellung Ihrer Booking-Instanz gestartet. Das dauert etwa zwei Minuten.';
+$string['msg_terms_form'] =
+    'Um Ihre Seite zu erstellen, bestätigen Sie bitte die Bedingungen in diesem kurzen Formular. Ihre Angaben '
+    . 'sind schon eingetragen: {$a}';
 $string['msg_under_review'] =
     'Ihre Anfrage zur Erstellung einer Booking-Instanz wurde empfangen und wartet nun auf Freigabe. Den Fortschritt sehen Sie hier.';
+$string['name_available'] = 'Verfügbar. Ihre Seite erreichen Sie unter {$a}';
+$string['name_invalid'] = 'Bitte verwenden Sie Buchstaben oder Ziffern im Namen.';
+$string['name_reserved'] = 'Dieser Name ist reserviert. Bitte wählen Sie einen anderen.';
+$string['name_taken'] = 'Dieser Name ist schon vergeben. Bitte wählen Sie einen anderen.';
+$string['name_unknown'] = 'Der Name konnte gerade nicht geprüft werden. Bitte versuchen Sie es gleich noch einmal.';
+$string['oneclick:createinstance'] = 'Eigene Instanz über das Formular erstellen';
 $string['oneclick:skill_oneclick_create_instance'] =
     'Den Agenten-Skill nutzen, der eine persönliche Test-Moodle-/Booking-Instanz bereitstellt';
 $string['oneclick:skill_oneclick_delete_instance'] =
@@ -128,6 +152,12 @@ $string['privacy:metadata:bookingextension_oneclick_jobs:status'] = 'Der zuletzt
 $string['privacy:metadata:bookingextension_oneclick_jobs:targethost'] = 'Der öffentliche Host der angeforderten Instanz.';
 $string['privacy:metadata:bookingextension_oneclick_jobs:timecreated'] = 'Zeitpunkt der Anfrage.';
 $string['privacy:metadata:bookingextension_oneclick_jobs:userid'] = 'Die Person, die die Testinstanz angefordert hat.';
+$string['privacy:metadata:bookingextension_oneclick_terms'] =
+    'Zustimmungen zu den Bedingungen und zum Auftragsverarbeitungsvertrag für eine eigene Instanz.';
+$string['privacy:metadata:bookingextension_oneclick_terms:jobid'] = 'Die Instanz, zu der die Zustimmung gehört.';
+$string['privacy:metadata:bookingextension_oneclick_terms:termsversion'] = 'Die Version der Texte, der zugestimmt wurde.';
+$string['privacy:metadata:bookingextension_oneclick_terms:timeaccepted'] = 'Wann den Texten zugestimmt wurde.';
+$string['privacy:metadata:bookingextension_oneclick_terms:userid'] = 'Die Person, die den Texten zugestimmt hat.';
 $string['privacy:metadata:oneclick_provisioner'] =
     'Zur Bereitstellung einer Testinstanz werden Daten an den externen oneclick-provisioner-Dienst gesendet.';
 $string['privacy:metadata:oneclick_provisioner:request_ip'] = 'Die Anfrage-IP wird für Limits gesendet.';
@@ -142,6 +172,8 @@ $string['setting_baseurl'] = 'Basis-URL des Provisionierers';
 $string['setting_baseurl_desc'] =
     'Basis-URL des oneclick-provisioner-Dienstes, z. B. http://oneclick-provisioner.provisioner.svc.cluster.local:18080. '
     . 'Alle Aufrufe erfolgen ausschließlich serverseitig.';
+$string['setting_dpaurl'] = 'Adresse des Auftragsverarbeitungsvertrags';
+$string['setting_dpaurl_desc'] = 'Wird in der Checkbox des Formulars verlinkt. Ein Moodle-relativer Pfad oder eine absolute URL.';
 $string['setting_enabled'] = 'Ein-Klick-Instanz-Skill aktivieren';
 $string['setting_enabled_desc'] =
     'Wenn aktiviert, kann der Agent anbieten, eine persönliche Test-Moodle-Instanz zu erstellen. Der Skill muss '
@@ -166,5 +198,14 @@ $string['setting_templates_desc'] =
     'Eine Vorlage pro Zeile als „vorlagenid, Beschreibung". Die ID muss einem Vorlagenverzeichnis auf dem '
     . 'Provisionierer entsprechen. Die Beschreibung hilft der KI, die passende Vorlage anhand der Anfrage zu wählen. '
     . 'Die erste Zeile ist die Standardvorlage.';
+$string['setting_termsurl'] = 'Adresse der Business-Bedingungen';
+$string['setting_termsurl_desc'] =
+    'Wird in der Checkbox des Formulars verlinkt. Ein Moodle-relativer Pfad oder eine absolute URL.';
+$string['setting_termsversion'] = 'Version der Bedingungen';
+$string['setting_termsversion_desc'] =
+    'Gültige Version der Business-Bedingungen und des Auftragsverarbeitungsvertrags, z. B. 2027-01. Sie wird '
+    . 'mit jeder Zustimmung gespeichert. Solange das Feld leer ist, wird keine Zustimmung verlangt. Ist es '
+    . 'gesetzt, kann eine Instanz nur über das Formular mit der Checkbox erstellt werden; der KI-Assistent '
+    . 'schickt die Person dorthin.';
 $string['settings_heading_desc'] =
     'Konfiguriert den Ein-Klick-Provisionierungs-Skill, mit dem der Booking-KI-Agent persönliche Test-Moodle-Instanzen erstellen kann.';

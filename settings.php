@@ -109,8 +109,37 @@ if ($adminroot->fulltree) {
         PARAM_RAW
     ));
 
+    // Terms a customer accepts when the instance is created. Without a version no acceptance is asked.
+    $settingspage->add(new admin_setting_configtext(
+        'bookingextension_oneclick/termsversion',
+        get_string('setting_termsversion', 'bookingextension_oneclick'),
+        get_string('setting_termsversion_desc', 'bookingextension_oneclick'),
+        '',
+        PARAM_TEXT
+    ));
+
+    $settingspage->add(new admin_setting_configtext(
+        'bookingextension_oneclick/termsurl',
+        get_string('setting_termsurl', 'bookingextension_oneclick'),
+        get_string('setting_termsurl_desc', 'bookingextension_oneclick'),
+        '',
+        PARAM_RAW
+    ));
+
+    $settingspage->add(new admin_setting_configtext(
+        'bookingextension_oneclick/dpaurl',
+        get_string('setting_dpaurl', 'bookingextension_oneclick'),
+        get_string('setting_dpaurl_desc', 'bookingextension_oneclick'),
+        '',
+        PARAM_RAW
+    ));
+
     // Hide every setting below the master switch while it is set to "No".
-    foreach (['baseurl', 'sharedsecret', 'hostsuffix', 'registerurl', 'skilldescription', 'templates'] as $dependentsetting) {
+    $dependentsettings = [
+        'baseurl', 'sharedsecret', 'hostsuffix', 'registerurl', 'skilldescription', 'templates',
+        'termsversion', 'termsurl', 'dpaurl',
+    ];
+    foreach ($dependentsettings as $dependentsetting) {
         $settingspage->hide_if(
             'bookingextension_oneclick/' . $dependentsetting,
             'bookingextension_oneclick/enabled',

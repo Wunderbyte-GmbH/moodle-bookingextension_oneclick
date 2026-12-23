@@ -72,7 +72,11 @@ class get_job_status extends external_api {
 
         $context = context::instance_by_id((int)$params['contextid']);
         self::validate_context($context);
-        require_capability('bookingextension/oneclick:viewjobstatus', $context);
+        // The AI assistant polls in its module context, the instance page (instance.php) in the
+        // system context. Either way only the owner gets an answer (get_owned below).
+        if (!has_capability('bookingextension/oneclick:createinstance', \context_system::instance())) {
+            require_capability('bookingextension/oneclick:viewjobstatus', $context);
+        }
 
         $job = job_repository::get_owned((int)$params['jobid'], (int)$USER->id);
         if ($job === null) {

@@ -154,6 +154,41 @@ final class create_instance_skill_test extends advanced_testcase {
     }
 
     /**
+     * With terms in force the skill does not create the instance itself: the user ticks the
+     * checkbox in the form, which opens with the name and the template already filled in.
+     */
+    public function test_terms_in_force_send_the_user_to_the_form(): void {
+        global $DB;
+
+        $this->setAdminUser();
+        $this->configure();
+        set_config('termsversion', '2027-01', 'bookingextension_oneclick');
+        $contextid = (int)context_system::instance()->id;
+        $skill = new create_instance_skill();
+
+        $result = $skill->preflight(
+            ['sitename' => 'My Club', 'template_id' => 'team2'],
+            $contextid,
+            (int)$GLOBALS['USER']->id
+        );
+
+        $this->assertNotSame('pass', $result->status);
+        $message = (string)$result->issues[0]['message'];
+        $this->assertStringContainsString('/mod/booking/bookingextension/oneclick/create.php', $message);
+        $this->assertStringContainsString('sitename=My%20Club', $message);
+        $this->assertStringContainsString('templateid=team2', $message);
+
+        // A queued item from before the terms were set is refused as well, without any request.
+        $executed = $skill->execute(
+            ['sitename' => 'My Club', 'template_id' => 'team2', 'target_host' => 'my-club.sofabooking.com'],
+            $contextid,
+            (int)$GLOBALS['USER']->id
+        );
+        $this->assertNotSame('executed', $executed['status'] ?? '');
+        $this->assertSame(0, $DB->count_records('bookingextension_oneclick_jobs'));
+    }
+
+    /**
      * An unknown template asks the user to choose, listing the configured templates.
      */
     public function test_preflight_unknown_template_asks(): void {

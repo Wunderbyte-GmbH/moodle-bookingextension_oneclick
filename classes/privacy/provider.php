@@ -27,6 +27,7 @@ use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 use bookingextension_oneclick\local\guest_account_helper;
 use bookingextension_oneclick\local\job_repository;
+use bookingextension_oneclick\local\terms_repository;
 
 /**
  * Privacy provider for bookingextension_oneclick.
@@ -63,6 +64,17 @@ class provider implements
             'privacy:metadata:bookingextension_oneclick_jobs'
         );
 
+        $collection->add_database_table(
+            terms_repository::TABLE,
+            [
+                'userid' => 'privacy:metadata:bookingextension_oneclick_terms:userid',
+                'jobid' => 'privacy:metadata:bookingextension_oneclick_terms:jobid',
+                'termsversion' => 'privacy:metadata:bookingextension_oneclick_terms:termsversion',
+                'timeaccepted' => 'privacy:metadata:bookingextension_oneclick_terms:timeaccepted',
+            ],
+            'privacy:metadata:bookingextension_oneclick_terms'
+        );
+
         $collection->add_user_preference(
             guest_account_helper::PREF_EMAIL_UNVERIFIED,
             'privacy:metadata:preference:email_unverified'
@@ -92,7 +104,10 @@ class provider implements
         global $DB;
 
         $contextlist = new contextlist();
-        if ($DB->record_exists(job_repository::TABLE, ['userid' => $userid])) {
+        if (
+            $DB->record_exists(job_repository::TABLE, ['userid' => $userid])
+            || $DB->record_exists(terms_repository::TABLE, ['userid' => $userid])
+        ) {
             $contextlist->add_user_context($userid);
         }
 
@@ -113,7 +128,10 @@ class provider implements
             return;
         }
 
-        if ($DB->record_exists(job_repository::TABLE, ['userid' => $context->instanceid])) {
+        if (
+            $DB->record_exists(job_repository::TABLE, ['userid' => $context->instanceid])
+            || $DB->record_exists(terms_repository::TABLE, ['userid' => $context->instanceid])
+        ) {
             $userlist->add_user($context->instanceid);
         }
     }
@@ -132,6 +150,22 @@ class provider implements
         foreach ($contextlist->get_contexts() as $context) {
             if (!$context instanceof context_user || (int)$context->instanceid !== (int)$userid) {
                 continue;
+            }
+
+            $acceptances = $DB->get_records(terms_repository::TABLE, ['userid' => $userid], 'timeaccepted ASC, id ASC');
+            if (!empty($acceptances)) {
+                $accepted = [];
+                foreach ($acceptances as $acceptance) {
+                    $accepted[] = (object)[
+                        'jobid' => (int)$acceptance->jobid,
+                        'termsversion' => (string)$acceptance->termsversion,
+                        'timeaccepted' => transform::datetime((int)$acceptance->timeaccepted),
+                    ];
+                }
+                writer::with_context($context)->export_data(
+                    [get_string('privacy:metadata:bookingextension_oneclick_terms', 'bookingextension_oneclick')],
+                    (object)['acceptances' => $accepted]
+                );
             }
 
             $records = $DB->get_records(job_repository::TABLE, ['userid' => $userid], 'timecreated ASC, id ASC');
@@ -191,6 +225,7 @@ class provider implements
         }
 
         $DB->delete_records(job_repository::TABLE, ['userid' => $context->instanceid]);
+        $DB->delete_records(terms_repository::TABLE, ['userid' => $context->instanceid]);
     }
 
     /**
@@ -205,6 +240,7 @@ class provider implements
         foreach ($contextlist->get_contexts() as $context) {
             if ($context instanceof context_user && (int)$context->instanceid === (int)$userid) {
                 job_repository::delete_for_user((int)$userid);
+                terms_repository::delete_for_user((int)$userid);
             }
         }
     }
@@ -224,6 +260,7 @@ class provider implements
         $userid = $context->instanceid;
         if (in_array($userid, $userlist->get_userids())) {
             job_repository::delete_for_user((int)$userid);
+            terms_repository::delete_for_user((int)$userid);
         }
     }
 }

@@ -21,10 +21,8 @@ use bookingextension_oneclick\local\wizard\engine\skill_risk_class;
 use bookingextension_oneclick\local\wizard\engine\skill_trigger_provider_interface;
 use bookingextension_oneclick\local\wizard\engine\localized_string_service;
 use bookingextension_oneclick\local\guest_account_helper;
+use bookingextension_oneclick\local\instance_creator;
 use bookingextension_oneclick\local\instance_naming;
-use bookingextension_oneclick\local\job_repository;
-use bookingextension_oneclick\local\provisioner_client;
-use bookingextension_oneclick\local\saml2_sp_registry;
 use bookingextension_oneclick\local\settings_helper;
 
 /**
@@ -314,6 +312,13 @@ class create_instance_skill extends base_skill implements skill_trigger_provider
             ]));
         }
 
+        // Terms in force: the user accepts them with a checkbox in the form, not in the chat.
+        if (settings_helper::terms_required()) {
+            return $this->invalid($this->issues_from_errors([
+                $this->terms_form_message(['sitename' => trim((string)$input['sitename']), 'template_id' => $templateid], $lang),
+            ]));
+        }
+
         $sitename = trim((string)$input['sitename']);
         $naming = instance_naming::build($sitename, settings_helper::get_host_suffix());
 
@@ -340,8 +345,6 @@ class create_instance_skill extends base_skill implements skill_trigger_provider
      * @return array
      */
     public function execute(array $preparedinput, int $contextid, int $userid): array {
-        global $DB;
-
         if (!settings_helper::is_enabled() || !settings_helper::is_configured()) {
             return $this->error_result(get_string('err_not_configured', 'bookingextension_oneclick'));
         }
@@ -355,27 +358,25 @@ class create_instance_skill extends base_skill implements skill_trigger_provider
             return $this->build_claim_required_result($preparedinput);
         }
 
-        $user = $DB->get_record('user', ['id' => $userid], 'id, email, confirmed', MUST_EXIST);
+        // With terms in force the acceptance is a checkbox the user ticks themselves, so the
+        // request is finished in the form. Preflight says so; this covers stale queue items.
+        if (settings_helper::terms_required()) {
+            return $this->error_result($this->terms_form_message($preparedinput, (string)($preparedinput['outputlang'] ?? '')));
+        }
 
-        $payload = [
-            'requester_user_id' => (int)$userid,
-            'requester_email' => \core_text::strtolower(trim((string)$user->email)),
-            // The provisioner hard-rejects unverified requesters (422), so a claimed guest
-            // email must not flip this to false: ownership is proven later via the
-            // set-password email of the conversion. The claim preference stays recorded
-            // (see guest_account_helper) for auditing and a future re-verification flow.
-            'requester_email_verified' => !empty($user->confirmed),
-            'request_ip' => (string)getremoteaddr(),
-            'template_id' => (string)$preparedinput['template_id'],
-            'target_release' => (string)$preparedinput['target_release'],
-            'target_namespace' => (string)$preparedinput['target_namespace'],
-            'target_host' => (string)$preparedinput['target_host'],
-        ];
+        // The same path as the creation form: the provisioner derives the address from the name.
+        $result = (new instance_creator())->create(
+            $userid,
+            (string)$preparedinput['sitename'],
+            (string)$preparedinput['template_id']
+        );
 
-        $client = new provisioner_client();
-        $spawn = $client->spawn($payload);
-
-        if (!$spawn['ok']) {
+        if (!$result['ok']) {
+            $spawn = (array)($result['response'] ?? []);
+            if (!empty($spawn['ok'])) {
+                // Accepted, but without a job id.
+                return $this->error_result(get_string('error_generic', 'bookingextension_oneclick'));
+            }
             return $this->error_result($this->map_spawn_error($spawn), [
                 'phase' => 'spawn',
                 'httpcode' => (int)($spawn['httpcode'] ?? 0),
@@ -384,45 +385,11 @@ class create_instance_skill extends base_skill implements skill_trigger_provider
             ]);
         }
 
-        $body = $spawn['body'];
-        $jobid = (int)($body['job_id'] ?? 0);
-        $reviewstatus = (string)($body['review_status'] ?? 'not_required');
-        $status = (string)($body['status'] ?? 'pending');
-        // Use the host the server confirmed, not our local guess.
-        $host = trim((string)($body['target_host'] ?? $preparedinput['target_host']));
-
-        if ($jobid <= 0) {
-            return $this->error_result(get_string('error_generic', 'bookingextension_oneclick'));
-        }
-
-        // Start provisioning immediately when no manual review is required.
-        $executestarted = false;
-        if ($reviewstatus === 'not_required') {
-            $exec = $client->execute($jobid);
-            if ($exec['ok']) {
-                $executestarted = true;
-                $status = (string)($exec['body']['status'] ?? 'running');
-            }
-            // A failed execute is non-fatal: the job exists and an operator/retry path
-            // can still drive it; the preview will reflect the real status via polling.
-        }
-
-        job_repository::create([
-            'userid' => $userid,
-            'jobid' => $jobid,
-            'sitename' => (string)$preparedinput['sitename'],
-            'templateid' => (string)$preparedinput['template_id'],
-            'targetrelease' => (string)$preparedinput['target_release'],
-            'targetnamespace' => (string)$preparedinput['target_namespace'],
-            'targethost' => $host,
-            'status' => $status,
-            'reviewstatus' => $reviewstatus,
-        ]);
-
-        // Whitelist the new instance as a valid SAML2 SP issuer on this IdP. The host is
-        // known and the job exists, so we register regardless of review status. Best-effort:
-        // a no-op when auth_saml2 is not installed.
-        saml2_sp_registry::register_host($host);
+        $jobid = (int)$result['jobid'];
+        $reviewstatus = (string)$result['reviewstatus'];
+        $status = (string)$result['status'];
+        $host = (string)$result['host'] !== '' ? (string)$result['host'] : (string)$preparedinput['target_host'];
+        $executestarted = (bool)$result['executestarted'];
 
         $underreview = ($reviewstatus === 'pending');
         $usermessage = $underreview
@@ -712,6 +679,21 @@ class create_instance_skill extends base_skill implements skill_trigger_provider
             : $this->str('clarify_template_choose', null, $lang);
 
         return $intro . "\n" . implode("\n", $lines);
+    }
+
+    /**
+     * Message that sends the user to the creation form, with name and sample filled in.
+     *
+     * @param array $input Keys sitename, template_id.
+     * @param string $lang Conversation language.
+     * @return string
+     */
+    private function terms_form_message(array $input, string $lang): string {
+        $url = settings_helper::get_create_url(
+            (string)($input['sitename'] ?? ''),
+            (string)($input['template_id'] ?? '')
+        );
+        return $this->str('msg_terms_form', $url->out(false), $lang);
     }
 
     /**
