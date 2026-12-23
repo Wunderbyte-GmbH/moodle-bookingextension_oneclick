@@ -52,6 +52,9 @@ class settings_helper {
     /** Length of the free trial in days, as the provisioner runs it (PROVISIONER_DEFAULT_TRIAL_LIFETIME_DAYS). */
     public const TRIAL_DAYS = 30;
 
+    /** Days the data of a deleted instance is kept (PROVISIONER_DELETE_GRACE_DAYS of the provisioner). */
+    public const DELETE_GRACE_DAYS = 30;
+
     /**
      * Whether the skill is enabled by the admin.
      *
@@ -218,6 +221,16 @@ class settings_helper {
     private static function configured_url(string $name): string {
         $configured = trim((string)get_config(self::COMPONENT, $name));
         return $configured === '' ? '' : (new \moodle_url($configured))->out(false);
+    }
+
+    /**
+     * Address of the page with the instances of the current user.
+     *
+     * @param array $params Extra parameters.
+     * @return \moodle_url
+     */
+    public static function get_instances_url(array $params = []): \moodle_url {
+        return new \moodle_url('/mod/booking/bookingextension/oneclick/instances.php', $params);
     }
 
     /**

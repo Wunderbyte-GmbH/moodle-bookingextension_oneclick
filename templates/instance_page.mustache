@@ -23,7 +23,8 @@
     Example context (json):
     {
         "host": "yoga-am-see.sofabooking.com",
-        "sitename": "Yoga am See"
+        "sitename": "Yoga am See",
+        "listurl": "#"
     }
 }}
 <div class="oneclick-instance-page mx-auto" style="max-width: 40rem;">
@@ -31,4 +32,5 @@
     <p class="text-center text-muted">{{host}}</p>
     <div id="booking-ai-side-preview" data-region="oneclick-instance-status"></div>
     <p class="text-center text-muted small mt-3">{{#str}}instance_email_note, bookingextension_oneclick{{/str}}</p>
+    <p class="text-center mt-3"><a href="{{listurl}}">{{#str}}instance_to_list, bookingextension_oneclick{{/str}}</a></p>
 </div>
