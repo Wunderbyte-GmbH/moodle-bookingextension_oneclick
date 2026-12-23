@@ -3,6 +3,36 @@
 All notable changes to the One-Click trial-instance provisioning plugin are documented here.
 Versions use the Moodle `YYYYMMDDXX` scheme; the human-readable release tag is in parentheses.
 
+## 2026122302 (v1.6.1) — 2026-12-23
+
+### Added
+- Setting "Length of the trial in days" (`trialdays`, 1 to 365, default 30). The plugin sends it
+  to the provisioner as `trial_days` when a site is created, and the provisioner stores it with
+  the site: a change applies to sites created afterwards, running trials keep their length. Needs
+  a provisioner with migration 042; an older one ignores the value and uses its own default.
+- The intro of the creation form names the configured length.
+
+## 2026122301 (v1.6.0) — 2026-12-23
+
+"My sites" page of the Business plan (Wunderbyte-GmbH/Wunderbyte-GmbH#2950), first part. Needs a
+provisioner whose `GET /jobs` carries the lifecycle fields (`trial_ends_at`, `offline_reason`,
+`delete_after`, `site_name`); with an older one the page works but shows no dates.
+
+### Added
+- Page `instances.php`: the sites of the signed-in user with address and state (under review,
+  being created, trial with days left, active, offline with the date of the permanent deletion),
+  a link to open the site, deletion with a confirmation step and restore within the grace period.
+  Ended sites are listed below (latest 10).
+- Support view `instances.php?all=1` for holders of `bookingextension/oneclick:viewalljobs`: the
+  sites of all users with owner, state and payment status. Read-only.
+- `provisioner_client::restore_instance()`; `local\instance_overview` maps a job to a state and
+  the actions that state allows.
+- Link from the status page `instance.php` to the list.
+
+### Not part of this version
+- Paying and choosing the billing period, cancelling, own domain, export, usage against the
+  limits and invoices. They follow with their own tickets (#2947, #2949, #2951, #2955).
+
 ## 2026122300 (v1.5.0) — 2026-12-23
 
 Entry point of the Business plan (Wunderbyte-GmbH/Wunderbyte-GmbH#2946). Needs a provisioner

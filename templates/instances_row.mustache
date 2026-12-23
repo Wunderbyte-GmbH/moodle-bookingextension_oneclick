@@ -1,0 +1,43 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template bookingextension_oneclick/instances_row
+
+    One instance in the support list of all instances.
+
+    Example context (json):
+    {
+        "jobid": 58,
+        "name": "Yoga am See",
+        "host": "yoga-am-see.sofabooking.com",
+        "url": "https://yoga-am-see.sofabooking.com",
+        "owneremail": "owner@example.com",
+        "statelabel": "Trial",
+        "badge": "info",
+        "detail": "12 days left, until 22 January 2027",
+        "errorsummary": "",
+        "paymentlabel": "Not paid",
+        "createdtext": "23 December 2026"
+    }
+}}
+<tr data-jobid="{{jobid}}">
+    <td>{{{name}}}<br><span class="text-muted small">{{#url}}<a href="{{url}}" target="_blank" rel="noopener">{{host}}</a>{{/url}} · #{{jobid}}</span></td>
+    <td>{{owneremail}}</td>
+    <td><span class="badge bg-{{badge}} text-bg-{{badge}}">{{statelabel}}</span>{{#detail}}<br><span class="small">{{detail}}</span>{{/detail}}{{#errorsummary}}<br><span class="small text-danger">{{errorsummary}}</span>{{/errorsummary}}</td>
+    <td>{{paymentlabel}}</td>
+    <td>{{createdtext}}</td>
+</tr>

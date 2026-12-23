@@ -24,8 +24,8 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2026122300;
-$plugin->release = 'v1.5.0';
+$plugin->version = 2026122302;
+$plugin->release = 'v1.6.1';
 $plugin->requires = 2024100700; // Moodle 4.5.
 $plugin->component = 'bookingextension_oneclick';
 $plugin->supported = [405, 501];

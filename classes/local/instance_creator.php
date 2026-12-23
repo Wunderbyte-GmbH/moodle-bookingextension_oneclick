@@ -135,6 +135,7 @@ class instance_creator {
             'request_ip' => (string)getremoteaddr(),
             'template_id' => $templateid,
             'site_name' => trim($sitename),
+            'trial_days' => settings_helper::get_trial_days(),
         ]);
 
         if (!$spawn['ok']) {

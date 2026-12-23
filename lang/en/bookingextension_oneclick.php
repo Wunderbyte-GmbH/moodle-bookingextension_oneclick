@@ -89,6 +89,43 @@ $string['error_transport'] = 'The provisioning service could not be reached. Ple
 $string['error_unavailable'] = 'The provisioning service is temporarily unavailable. Please try again later.';
 $string['instance_email_note'] = 'You will also get an email with the link to your site and how to sign in.';
 $string['instance_heading'] = 'Your site';
+$string['instance_to_list'] = 'All my sites';
+$string['instances_action_not_possible'] = 'This is not possible for this site at the moment.';
+$string['instances_col_created'] = 'Created';
+$string['instances_col_owner'] = 'Owner';
+$string['instances_col_payment'] = 'Payment';
+$string['instances_col_site'] = 'Site';
+$string['instances_col_state'] = 'State';
+$string['instances_create'] = 'Create another site';
+$string['instances_created_on'] = 'Created on {$a}';
+$string['instances_delete'] = 'Delete site';
+$string['instances_delete_confirm'] = 'Delete "{$a->name}" ({$a->host})? The site goes offline at once. Your data is kept for {$a->days} days, and until then you can restore the site here. After that everything is deleted for good.';
+$string['instances_deleted'] = 'The site is offline and will be deleted.';
+$string['instances_deleted_until'] = 'The site is offline. You can restore it until {$a}; after that it is deleted for good.';
+$string['instances_detail_offline'] = 'Offline. The data is kept until {$a} and deleted for good after that.';
+$string['instances_detail_trial'] = '{$a->days} days of the trial left, until {$a->date}.';
+$string['instances_detail_trial_over'] = 'The trial has ended.';
+$string['instances_ended'] = 'Earlier sites';
+$string['instances_heading'] = 'My sites';
+$string['instances_heading_all'] = 'All sites';
+$string['instances_link_all'] = 'Support: sites of all users';
+$string['instances_link_own'] = 'Back to my sites';
+$string['instances_needs_payment'] = 'The site comes back online as soon as it is paid.';
+$string['instances_none'] = 'You do not have a site yet.';
+$string['instances_open'] = 'Open site';
+$string['instances_payment_paid'] = 'Paid';
+$string['instances_payment_unpaid'] = 'Not paid';
+$string['instances_progress'] = 'Show progress';
+$string['instances_restore'] = 'Restore site';
+$string['instances_restored'] = 'The site is being brought back online. This can take a few minutes.';
+$string['instances_state_creating'] = 'Being created';
+$string['instances_state_deleted'] = 'Deleted';
+$string['instances_state_failed'] = 'Creation failed';
+$string['instances_state_offlinedeleted'] = 'Offline: deleted';
+$string['instances_state_offlineunpaid'] = 'Offline: trial ended';
+$string['instances_state_paid'] = 'Active';
+$string['instances_state_review'] = 'Under review';
+$string['instances_state_trial'] = 'Trial';
 $string['msg_claim_required'] =
     'Almost done! To create your instance, please enter your email address in the side panel — or log in.';
 $string['msg_delete_started'] =
@@ -200,5 +237,7 @@ $string['setting_termsversion_desc'] =
     'Version of the Business terms and the data processing agreement in force, e.g. 2027-01. It is stored with '
     . 'every acceptance. While this is empty, no acceptance is asked. Once it is set, an instance can only be '
     . 'created through the form with its checkbox; the AI assistant sends the user there.';
+$string['setting_trialdays'] = 'Length of the trial in days';
+$string['setting_trialdays_desc'] = 'How long a new site can be used for free before it has to be paid (1 to 365 days, default 30). The value is stored with each site when it is created: a change applies to sites created afterwards, running trials keep their length. Texts outside this plugin that name the trial, such as the pricing page, have to be changed by hand.';
 $string['settings_heading_desc'] =
     'Configure the one-click provisioner skill that lets the Booking AI agent create personal trial Moodle instances.';

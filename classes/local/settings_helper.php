@@ -49,8 +49,14 @@ class settings_helper {
     /** Default URL guests are sent to in order to register before creating an instance. */
     public const DEFAULT_REGISTER_URL = '/login/index.php?loginredirect=1';
 
-    /** Length of the free trial in days, as the provisioner runs it (PROVISIONER_DEFAULT_TRIAL_LIFETIME_DAYS). */
-    public const TRIAL_DAYS = 30;
+    /** Length of the free trial in days when the setting is empty or out of range. */
+    public const DEFAULT_TRIAL_DAYS = 30;
+
+    /** Longest trial the provisioner accepts, in days. */
+    public const MAX_TRIAL_DAYS = 365;
+
+    /** Days the data of a deleted instance is kept (PROVISIONER_DELETE_GRACE_DAYS of the provisioner). */
+    public const DELETE_GRACE_DAYS = 30;
 
     /**
      * Whether the skill is enabled by the admin.
@@ -172,6 +178,22 @@ class settings_helper {
     }
 
     /**
+     * Length of the free trial of a new instance in days (setting "trialdays").
+     *
+     * The value is sent to the provisioner with the request and stored with the
+     * instance, so a change applies to instances created afterwards.
+     *
+     * @return int Between 1 and MAX_TRIAL_DAYS.
+     */
+    public static function get_trial_days(): int {
+        $days = (int)get_config(self::COMPONENT, 'trialdays');
+        if ($days < 1 || $days > self::MAX_TRIAL_DAYS) {
+            return self::DEFAULT_TRIAL_DAYS;
+        }
+        return $days;
+    }
+
+    /**
      * Version of the Business terms and the data processing agreement in force.
      *
      * An empty value means that no terms have to be accepted.
@@ -218,6 +240,16 @@ class settings_helper {
     private static function configured_url(string $name): string {
         $configured = trim((string)get_config(self::COMPONENT, $name));
         return $configured === '' ? '' : (new \moodle_url($configured))->out(false);
+    }
+
+    /**
+     * Address of the page with the instances of the current user.
+     *
+     * @param array $params Extra parameters.
+     * @return \moodle_url
+     */
+    public static function get_instances_url(array $params = []): \moodle_url {
+        return new \moodle_url('/mod/booking/bookingextension/oneclick/instances.php', $params);
     }
 
     /**
