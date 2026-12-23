@@ -160,6 +160,23 @@ class provisioner_client {
     }
 
     /**
+     * Bring an instance back that its owner took offline (within the grace window).
+     *
+     * Ownership is enforced server-side via X-Requester-User-Id. An instance that is
+     * offline because the trial ended without a payment answers 409: it comes back
+     * with the payment.
+     *
+     * @param int $jobid
+     * @param int $requesteruserid Owning Moodle user id (sent as X-Requester-User-Id).
+     * @return array{ok:bool,httpcode:int,body:array,detail:string}
+     */
+    public function restore_instance(int $jobid, int $requesteruserid): array {
+        return $this->request('POST', '/jobs/' . $jobid . '/restore', null, [
+            'X-Requester-User-Id: ' . $requesteruserid,
+        ]);
+    }
+
+    /**
      * Perform an HTTP request and normalise the response.
      *
      * @param string $method HTTP verb.

@@ -1,0 +1,133 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template bookingextension_oneclick/instances_page
+
+    The instances of a user with their state and actions, or (all = true) the
+    instances of all users for support.
+
+    Example context (json):
+    {
+        "all": false,
+        "loaded": true,
+        "hascurrent": true,
+        "current": [
+            {
+                "jobid": 58,
+                "name": "Yoga am See",
+                "host": "yoga-am-see.sofabooking.com",
+                "url": "https://yoga-am-see.sofabooking.com",
+                "statelabel": "Trial",
+                "badge": "info",
+                "detail": "12 days left, until 22 January 2027",
+                "createdtext": "23 December 2026",
+                "paymentlabel": "Not paid",
+                "canopen": true,
+                "candelete": true,
+                "canrestore": false,
+                "inprogress": false,
+                "progressurl": "#",
+                "deleteurl": "#",
+                "restoreurl": "#"
+            }
+        ],
+        "hasended": false,
+        "ended": [],
+        "createurl": "#",
+        "sesskey": "abc",
+        "allurl": "",
+        "ownurl": ""
+    }
+}}
+<div class="oneclick-instances mx-auto" style="max-width: {{#all}}72rem{{/all}}{{^all}}48rem{{/all}};">
+{{#all}}
+    <p><a href="{{ownurl}}">{{#str}}instances_link_own, bookingextension_oneclick{{/str}}</a></p>
+    {{#loaded}}
+    <table class="table table-sm generaltable" data-region="oneclick-all-instances">
+        <thead>
+            <tr>
+                <th scope="col">{{#str}}instances_col_site, bookingextension_oneclick{{/str}}</th>
+                <th scope="col">{{#str}}instances_col_owner, bookingextension_oneclick{{/str}}</th>
+                <th scope="col">{{#str}}instances_col_state, bookingextension_oneclick{{/str}}</th>
+                <th scope="col">{{#str}}instances_col_payment, bookingextension_oneclick{{/str}}</th>
+                <th scope="col">{{#str}}instances_col_created, bookingextension_oneclick{{/str}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#current}}{{> bookingextension_oneclick/instances_row}}{{/current}}
+            {{#ended}}{{> bookingextension_oneclick/instances_row}}{{/ended}}
+        </tbody>
+    </table>
+    {{/loaded}}
+{{/all}}
+{{^all}}
+    {{#loaded}}
+    {{^hascurrent}}
+        <p class="text-center">{{#str}}instances_none, bookingextension_oneclick{{/str}}</p>
+    {{/hascurrent}}
+    {{#current}}
+    <div class="card mb-3" data-region="oneclick-instance" data-jobid="{{jobid}}">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-start">
+                <div>
+                    <h3 class="h5 mb-1">{{{name}}}</h3>
+                    <p class="text-muted mb-2">{{host}}</p>
+                </div>
+                <span class="badge bg-{{badge}} text-bg-{{badge}}">{{statelabel}}</span>
+            </div>
+            {{#detail}}<p class="mb-2">{{detail}}</p>{{/detail}}
+            {{#needspayment}}<p class="mb-2">{{#str}}instances_needs_payment, bookingextension_oneclick{{/str}}</p>{{/needspayment}}
+            <p class="text-muted small mb-3">{{#str}}instances_created_on, bookingextension_oneclick, {{createdtext}}{{/str}}</p>
+            <div class="d-flex flex-wrap" style="gap: .5rem;">
+                {{#canopen}}
+                <a class="btn btn-primary" href="{{url}}" target="_blank" rel="noopener">{{#str}}instances_open, bookingextension_oneclick{{/str}}</a>
+                {{/canopen}}
+                {{#inprogress}}
+                <a class="btn btn-primary" href="{{progressurl}}">{{#str}}instances_progress, bookingextension_oneclick{{/str}}</a>
+                {{/inprogress}}
+                {{#canrestore}}
+                <form method="post" action="{{restoreurl}}">
+                    <input type="hidden" name="sesskey" value="{{sesskey}}">
+                    <button type="submit" class="btn btn-primary">{{#str}}instances_restore, bookingextension_oneclick{{/str}}</button>
+                </form>
+                {{/canrestore}}
+                {{#candelete}}
+                <a class="btn btn-outline-danger" href="{{deleteurl}}">{{#str}}instances_delete, bookingextension_oneclick{{/str}}</a>
+                {{/candelete}}
+            </div>
+        </div>
+    </div>
+    {{/current}}
+    <p class="text-center mt-4">
+        <a class="btn btn-secondary" href="{{createurl}}">{{#str}}instances_create, bookingextension_oneclick{{/str}}</a>
+    </p>
+    {{#hasended}}
+    <details class="mt-4">
+        <summary>{{#str}}instances_ended, bookingextension_oneclick{{/str}}</summary>
+        <ul class="list-unstyled mt-2">
+            {{#ended}}
+            <li class="mb-1">{{{name}}} <span class="text-muted">({{host}})</span> · {{statelabel}} · {{createdtext}}</li>
+            {{/ended}}
+        </ul>
+    </details>
+    {{/hasended}}
+    {{/loaded}}
+    {{#allurl}}
+    <p class="text-center mt-4"><a href="{{allurl}}">{{#str}}instances_link_all, bookingextension_oneclick{{/str}}</a></p>
+    {{/allurl}}
+{{/all}}
+</div>

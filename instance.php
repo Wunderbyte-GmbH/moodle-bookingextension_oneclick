@@ -23,6 +23,7 @@
  */
 
 use bookingextension_oneclick\local\job_repository;
+use bookingextension_oneclick\local\settings_helper;
 
 require_once(__DIR__ . '/../../../../config.php');
 
@@ -56,5 +57,6 @@ echo $OUTPUT->header();
 echo $OUTPUT->render_from_template('bookingextension_oneclick/instance_page', [
     'host' => (string)$job->targethost,
     'sitename' => format_string((string)$job->sitename),
+    'listurl' => settings_helper::get_instances_url()->out(false),
 ]);
 echo $OUTPUT->footer();
