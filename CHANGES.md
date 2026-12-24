@@ -3,6 +3,18 @@
 All notable changes to the One-Click trial-instance provisioning plugin are documented here.
 Versions use the Moodle `YYYYMMDDXX` scheme; the human-readable release tag is in parentheses.
 
+## 2026122400 (v1.7.0) — 2026-12-24
+
+### Added
+- The creation form opens in the side panel of the assistant. When terms have to be accepted and
+  a user asks the assistant for an own site, `oneclick.create_instance` no longer answers with a
+  link: its clarification carries the preview block `oneclick_create_form`
+  (`bookingextension_oneclick/create_form_preview`), which loads the form beside the chat with
+  the name and the sample already filled in. The user ticks the terms there and submits; the
+  panel then shows the progress of the new site. A link to the form page stays as a way out.
+- `form\create_instance_dynamic_form`: the creation form as a dynamic form. Fields and checks
+  are shared with the form page (`create_instance_form::add_elements()`, `::validate_fields()`).
+
 ## 2026122302 (v1.6.1) — 2026-12-23
 
 ### Added

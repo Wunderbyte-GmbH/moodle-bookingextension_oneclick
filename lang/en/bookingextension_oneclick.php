@@ -56,6 +56,7 @@ $string['clarify_template_unknown'] =
 $string['create_dpa_name'] = 'data processing agreement';
 $string['create_heading'] = 'Create your own booking site';
 $string['create_intro'] = 'Your own site at its own address, free for {$a} days. No payment details needed.';
+$string['create_panel_fallback'] = 'Open the form on its own page';
 $string['create_sitename'] = 'Name of your site';
 $string['create_sitename_hint'] = 'The name becomes the address of your site: name.{$a}';
 $string['create_submit'] = 'Create my site';
@@ -140,6 +141,9 @@ $string['msg_started'] =
 $string['msg_terms_form'] =
     'To create your site, please confirm the terms in this short form. Your details are already filled in: '
     . '{$a}';
+$string['msg_terms_form_panel'] =
+    'I have opened a short form beside this chat. Your details are already filled in: please check them, '
+    . 'tick the terms and submit the form. I create your site as soon as you have done that.';
 $string['msg_under_review'] =
     'Your request to create a Booking instance has been received and is now awaiting approval. You will see progress here.';
 $string['name_available'] = 'Available. Your site will be at {$a}';

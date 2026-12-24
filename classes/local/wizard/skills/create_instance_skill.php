@@ -312,11 +312,17 @@ class create_instance_skill extends base_skill implements skill_trigger_provider
             ]));
         }
 
-        // Terms in force: the user accepts them with a checkbox in the form, not in the chat.
+        // Terms in force: the user accepts them with a checkbox, not with a reply in the chat.
+        // The clarification carries the creation form as a preview block, so it opens beside
+        // the chat with the name and the sample already filled in.
         if (settings_helper::terms_required()) {
-            return $this->invalid($this->issues_from_errors([
-                $this->terms_form_message(['sitename' => trim((string)$input['sitename']), 'template_id' => $templateid], $lang),
-            ]));
+            $sitename = trim((string)$input['sitename']);
+            return $this->invalid([[
+                'code' => 'VALIDATION_ERROR',
+                'severity' => 'needs_clarification',
+                'message' => $this->str('msg_terms_form_panel', null, $lang),
+                'preview' => $this->build_create_form_preview($sitename, $templateid, $lang),
+            ]]);
         }
 
         $sitename = trim((string)$input['sitename']);
@@ -487,6 +493,38 @@ class create_instance_skill extends base_skill implements skill_trigger_provider
                     'successIntroManual' => $this->str('claim_success_intro_manual', null, $lang),
                     'errorGeneric' => $this->str('claim_error_generic', null, $lang),
                     'continueMessage' => $this->str('claim_continue_message', $sitename, $lang),
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Build the preview block with the creation form (name, sample, terms checkbox).
+     *
+     * Used when terms have to be accepted: the form is the same dynamic form as on the
+     * form page, so the acceptance is a checkbox the user ticks themselves. The AMD
+     * module (create_form_preview) loads it and, after the submission, switches the
+     * panel to the progress display. Texts are rendered in the conversation language.
+     *
+     * @param string $sitename The site name the user asked for.
+     * @param string $templateid The sample resolved by the preflight.
+     * @param string $lang The conversation output language ('' = current language).
+     * @return array{type:string,js_module:string,payload:array}
+     */
+    private function build_create_form_preview(string $sitename, string $templateid, string $lang): array {
+        return [
+            'type' => 'oneclick_create_form',
+            'js_module' => 'bookingextension_oneclick/create_form_preview',
+            'payload' => [
+                'sitename' => $sitename,
+                'templateid' => $templateid,
+                'createurl' => settings_helper::get_create_url($sitename, $templateid)->out(false),
+                'eta' => self::ETA_SECONDS,
+                'strings' => [
+                    'heading' => $this->str('create_heading', null, $lang),
+                    'intro' => $this->str('create_intro', settings_helper::get_trial_days(), $lang),
+                    'loading' => $this->str('preview_loading', null, $lang),
+                    'fallback' => $this->str('create_panel_fallback', null, $lang),
                 ],
             ],
         ];

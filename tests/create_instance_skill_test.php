@@ -155,7 +155,7 @@ final class create_instance_skill_test extends advanced_testcase {
 
     /**
      * With terms in force the skill does not create the instance itself: the user ticks the
-     * checkbox in the form, which opens with the name and the template already filled in.
+     * checkbox in the form, which opens beside the chat with the name and the template filled in.
      */
     public function test_terms_in_force_send_the_user_to_the_form(): void {
         global $DB;
@@ -173,10 +173,21 @@ final class create_instance_skill_test extends advanced_testcase {
         );
 
         $this->assertNotSame('pass', $result->status);
-        $message = (string)$result->issues[0]['message'];
-        $this->assertStringContainsString('/mod/booking/bookingextension/oneclick/create.php', $message);
-        $this->assertStringContainsString('sitename=My%20Club', $message);
-        $this->assertStringContainsString('templateid=team2', $message);
+        $issue = $result->issues[0];
+        $this->assertSame('needs_clarification', $issue['severity']);
+        $this->assertSame(get_string('msg_terms_form_panel', 'bookingextension_oneclick'), (string)$issue['message']);
+
+        // The form opens beside the chat, with the name and the sample already filled in.
+        $preview = $issue['preview'];
+        $this->assertSame('oneclick_create_form', $preview['type']);
+        $this->assertSame('bookingextension_oneclick/create_form_preview', $preview['js_module']);
+        $this->assertSame('My Club', $preview['payload']['sitename']);
+        $this->assertSame('team2', $preview['payload']['templateid']);
+        $this->assertStringContainsString('/mod/booking/bookingextension/oneclick/create.php', $preview['payload']['createurl']);
+        $this->assertStringContainsString('templateid=team2', $preview['payload']['createurl']);
+        foreach (['heading', 'intro', 'loading', 'fallback'] as $key) {
+            $this->assertNotSame('', (string)$preview['payload']['strings'][$key]);
+        }
 
         // A queued item from before the terms were set is refused as well, without any request.
         $executed = $skill->execute(

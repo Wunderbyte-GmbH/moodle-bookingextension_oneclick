@@ -58,6 +58,7 @@ $string['clarify_template_unknown'] =
 $string['create_dpa_name'] = 'Auftragsverarbeitungsvertrag';
 $string['create_heading'] = 'Eigene Buchungsseite erstellen';
 $string['create_intro'] = 'Ihre eigene Seite unter eigener Adresse, {$a} Tage kostenlos. Keine Zahlungsdaten nötig.';
+$string['create_panel_fallback'] = 'Formular auf eigener Seite öffnen';
 $string['create_sitename'] = 'Name Ihrer Seite';
 $string['create_sitename_hint'] = 'Aus dem Namen wird die Adresse Ihrer Seite: name.{$a}';
 $string['create_submit'] = 'Meine Seite erstellen';
@@ -144,6 +145,9 @@ $string['msg_started'] =
 $string['msg_terms_form'] =
     'Um Ihre Seite zu erstellen, bestätigen Sie bitte die Bedingungen in diesem kurzen Formular. Ihre Angaben '
     . 'sind schon eingetragen: {$a}';
+$string['msg_terms_form_panel'] =
+    'Ich habe neben diesem Chat ein kurzes Formular geöffnet. Ihre Angaben sind schon eingetragen: Bitte prüfen '
+    . 'Sie sie, bestätigen Sie die Bedingungen und senden Sie das Formular ab. Danach erstelle ich Ihre Seite.';
 $string['msg_under_review'] =
     'Ihre Anfrage zur Erstellung einer Booking-Instanz wurde empfangen und wartet nun auf Freigabe. Den Fortschritt sehen Sie hier.';
 $string['name_available'] = 'Verfügbar. Ihre Seite erreichen Sie unter {$a}';
