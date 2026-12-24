@@ -26,6 +26,7 @@
 namespace bookingextension_oneclick;
 
 use advanced_testcase;
+use bookingextension_oneclick\form\create_instance_dynamic_form;
 use bookingextension_oneclick\form\create_instance_form;
 use bookingextension_oneclick\local\instance_creator;
 use bookingextension_oneclick\local\job_repository;
@@ -41,6 +42,7 @@ use bookingextension_oneclick\local\terms_repository;
  * @covers     \bookingextension_oneclick\local\instance_creator
  * @covers     \bookingextension_oneclick\local\terms_repository
  * @covers     \bookingextension_oneclick\form\create_instance_form
+ * @covers     \bookingextension_oneclick\form\create_instance_dynamic_form
  * @copyright  2026 Wunderbyte GmbH <info@wunderbyte.at>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -380,5 +382,96 @@ final class instance_creator_test extends advanced_testcase {
 
         $errors = $this->form($free)->validation(['sitename' => 'Studio', 'templateid' => 'nosuch'], []);
         $this->assertSame(['templategroup' => get_string('err_template_invalid', 'bookingextension_oneclick')], $errors);
+    }
+
+    /**
+     * Submit the form of the side panel with a creator that answers from prepared responses.
+     *
+     * @param array $data Submitted fields.
+     * @param array $answers Answers of the fake provisioner.
+     * @return create_instance_dynamic_form
+     */
+    private function panel_form(array $data, array $answers): create_instance_dynamic_form {
+        create_instance_dynamic_form::$testcreator = new instance_creator($this->fake_client($answers));
+        return new create_instance_dynamic_form(
+            null,
+            null,
+            'post',
+            '',
+            [],
+            true,
+            create_instance_dynamic_form::mock_ajax_submit($data),
+            true
+        );
+    }
+
+    /**
+     * The form of the side panel checks the same fields as the form page and requests the site.
+     */
+    public function test_panel_form_requires_terms_and_creates(): void {
+        global $DB;
+
+        $this->setAdminUser();
+        set_config('termsversion', '2027-01', 'bookingextension_oneclick');
+        $free = ['available' => true, 'reason' => 'available', 'target_host' => 'yoga-am-see.sofabooking.com'];
+        $answers = ['check_site_name' => $free, 'spawn' => $this->accepted(), 'execute' => ['status' => 'running']];
+        $data = ['sitename' => 'Yoga am See', 'templateid' => 'blank'];
+
+        try {
+            // Without the checkbox the form does not pass and nothing is requested.
+            $form = $this->panel_form($data, $answers);
+            $this->assertFalse($form->is_validated());
+            $this->assertSame(0, $DB->count_records('bookingextension_oneclick_jobs'));
+
+            // With it the site is requested and the acceptance is stored with the version in force.
+            $form = $this->panel_form($data + ['acceptterms' => 1], $answers);
+            $this->assertTrue($form->is_validated());
+            $result = $form->process_dynamic_submission();
+            $this->assertSame(
+                ['ok' => true, 'message' => '', 'jobid' => 42, 'host' => 'yoga-am-see.sofabooking.com', 'review' => false],
+                $result
+            );
+            $this->assertSame(1, $DB->count_records('bookingextension_oneclick_jobs'));
+            $this->assertSame('2027-01', $DB->get_field('bookingextension_oneclick_terms', 'termsversion', ['jobid' => 42]));
+
+            // A refusal of the provisioner comes back as a message, not as an exception.
+            $refused = ['check_site_name' => $free, 'spawn' => [409, ['detail' => 'active trial exists']]];
+            $form = $this->panel_form(['sitename' => 'Studio', 'templateid' => 'blank', 'acceptterms' => 1], $refused);
+            $this->assertTrue($form->is_validated());
+            $result = $form->process_dynamic_submission();
+            $this->assertFalse($result['ok']);
+            $this->assertSame(get_string('error_already_active', 'bookingextension_oneclick'), $result['message']);
+        } finally {
+            create_instance_dynamic_form::$testcreator = null;
+        }
+    }
+
+    /**
+     * A temporary guest-checkout account cannot open the form of the side panel.
+     */
+    public function test_panel_form_refuses_guest_checkout_account(): void {
+        $user = $this->getDataGenerator()->create_user(['username' => 'guest_abc123']);
+        $this->setUser($user);
+        role_assign(
+            $this->getDataGenerator()->create_role(),
+            $user->id,
+            \context_system::instance()->id
+        );
+        assign_capability(
+            'bookingextension/oneclick:createinstance',
+            CAP_ALLOW,
+            $GLOBALS['DB']->get_field('role_assignments', 'roleid', ['userid' => $user->id]),
+            \context_system::instance()->id,
+            true
+        );
+
+        // The access check runs when the form is built for a submission.
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string(
+            'err_guest_must_register',
+            'bookingextension_oneclick',
+            settings_helper::get_register_url()
+        ));
+        new create_instance_dynamic_form(null, null, 'post', '', [], true, [], true);
     }
 }

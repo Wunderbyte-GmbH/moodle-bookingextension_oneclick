@@ -51,8 +51,20 @@ class create_instance_form extends \moodleform {
      * @return void
      */
     protected function definition() {
-        $mform = $this->_form;
-        $templates = (array)($this->_customdata['templates'] ?? []);
+        self::add_elements($this->_form, (array)($this->_customdata['templates'] ?? []));
+        $this->add_action_buttons(false, get_string('create_submit', 'bookingextension_oneclick'));
+    }
+
+    /**
+     * Add the fields of the form: name, sample and, where terms are in force, the checkbox.
+     *
+     * Shared with the form in the side panel of the assistant ({@see create_instance_dynamic_form}).
+     *
+     * @param \MoodleQuickForm $mform
+     * @param array $templates id => description
+     * @return void
+     */
+    public static function add_elements(\MoodleQuickForm $mform, array $templates): void {
 
         $mform->addElement('text', 'sitename', get_string('create_sitename', 'bookingextension_oneclick'), [
             'maxlength' => self::MAX_NAME_LENGTH,
@@ -95,8 +107,6 @@ class create_instance_form extends \moodleform {
                 'client'
             );
         }
-
-        $this->add_action_buttons(false, get_string('create_submit', 'bookingextension_oneclick'));
     }
 
     /**
@@ -125,7 +135,23 @@ class create_instance_form extends \moodleform {
      */
     public function validation($data, $files) {
         $errors = parent::validation($data, $files);
-        $templates = (array)($this->_customdata['templates'] ?? []);
+        return $errors + self::validate_fields(
+            (array)$data,
+            (array)($this->_customdata['templates'] ?? []),
+            $this->_customdata['creator'] ?? null
+        );
+    }
+
+    /**
+     * Check name, sample and terms. Shared with {@see create_instance_dynamic_form}.
+     *
+     * @param array $data Submitted values.
+     * @param array $templates id => description
+     * @param instance_creator|null $creator Used for the name check; a new one when null.
+     * @return array field => message
+     */
+    public static function validate_fields(array $data, array $templates, ?instance_creator $creator = null): array {
+        $errors = [];
 
         $templateid = (string)($data['templateid'] ?? '');
         if ($templateid === '' || !array_key_exists($templateid, $templates)) {
@@ -141,7 +167,7 @@ class create_instance_form extends \moodleform {
         if ($sitename === '') {
             $errors['sitename'] = get_string('err_sitename_required', 'bookingextension_oneclick');
         } else if (empty($errors['sitename'])) {
-            $creator = $this->_customdata['creator'] ?? new instance_creator();
+            $creator = $creator ?? new instance_creator();
             $check = $creator->check_name($sitename);
             if (!$check['available']) {
                 $errors['sitename'] = $check['message'];
